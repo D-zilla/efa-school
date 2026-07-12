@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# E.F.A. Public School — Website
 
-## Getting Started
+Marketing/informational website for **E.F.A. Public School**, Ramgarh, Kaimur (Bhabua), Bihar.
+Recreated from the Claude Design handoff (`../design-reference/`) with content and media
+migrated from the school's existing site (www.efapublicschool.com).
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, Turbopack, static prerender — all routes are `○ Static`)
+- **Tailwind CSS v4** (design tokens in `app/globals.css` `@theme`)
+- **next/font** — Spectral (headings) + Mukta (body), self-hosted
+- **lucide-react** icons
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev     # development
+npm run build   # production build
+npm start       # serve production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Routes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`/` · `/about` · `/academics` · `/admissions` · `/fees` · `/news` · `/gallery` · `/contact` · `/disclosure`
+(+ `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, favicon/apple icons)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things live
 
-## Learn More
+- `lib/site-config.ts` — **single source of truth**: address, phones, emails, hours, fee rows,
+  nav, disclosure documents. Edit here to change everywhere.
+- `lib/news.ts` — news + events data (swap for a CMS later; components only consume this module).
+- `components/ui` — Button, Reveal (scroll animation), CountUp, Photo, Placeholder, Skeleton,
+  SectionHeader, PageHero, JsonLd.
+- `components/site` — SiteHeader (sticky + mobile drawer), SiteFooter.
+- `components/home` — one component per homepage section.
+- `public/images` — web-optimized photos from the school's existing site (semantic names).
+- `public/documents` — CBSE mandatory-disclosure PDFs + prospectus (from the existing site).
 
-To learn more about Next.js, take a look at the following resources:
+## SEO
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Per-page metadata + canonical URLs, Open Graph/Twitter cards, JSON-LD (`School` sitewide,
+`BreadcrumbList` on inner pages, `FAQPage` on admissions), sitemap, robots, web manifest.
+Scroll-reveal animations are gated on a `js-anim` class so crawlers/no-JS visitors always
+see full content; count-up stats server-render their final values.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pending from the school (placeholders)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Fee amounts** — shown as `₹ —` (`lib/site-config.ts` → `feeRows` / `feeTable`)
+- **Amit Kumar (School Manager) photo** — placeholder card on `/about`
+- **Enquiry & contact forms** — validate locally and show a success state; wire the submit to
+  email/WhatsApp/backend before launch (`components/forms/*`)
+- Some infrastructure photos on the old site were Wix/Unsplash stock; the rebuild prefers the
+  school's own photos, with stock used only where the old site used it (e.g. science-lab, library).

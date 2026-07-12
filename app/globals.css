@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* anchor + neutrals */
+  --color-navy: #152149;
+  --color-navy-700: #21305f;
+  --color-navy-600: #33457f;
+  --color-ink: #1b2138;
+  --color-muted: #5b6378;
+  --color-muted-2: #8a8f9e;
+  --color-paper: #faf6ee;
+  --color-paper-2: #f3ecdd;
+  --color-line: #e9e2d2;
+  --color-line-2: #ded5c1;
+
+  /* accent (sun) */
+  --color-saffron: #ef9a12;
+  --color-saffron-deep: #d9820a;
+  --color-gold: #f6c543;
+
+  /* logo "people" accents — tiny dots/tags only */
+  --color-sky: #1fa7e0;
+  --color-green: #119a5b;
+  --color-magenta: #e0157f;
+  --color-red: #e23a2e;
+  --color-orange: #f49200;
+
+  --color-footer: #0f193a;
+
+  --font-serif: var(--font-spectral), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-mukta), system-ui, -apple-system, sans-serif;
+
+  --shadow-sm: 0 1px 2px rgba(21, 33, 73, 0.06), 0 1px 1px rgba(21, 33, 73, 0.04);
+  --shadow-md: 0 8px 24px rgba(21, 33, 73, 0.08), 0 2px 6px rgba(21, 33, 73, 0.05);
+  --shadow-lg: 0 24px 60px rgba(21, 33, 73, 0.14), 0 6px 16px rgba(21, 33, 73, 0.08);
+  --shadow-glow: 0 8px 20px rgba(239, 154, 18, 0.3);
+  --shadow-glow-sm: 0 6px 16px rgba(239, 154, 18, 0.3);
+
+  /* prototype breakpoint: layout/nav collapse below 900px */
+  --breakpoint-nav: 56.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes sweep {
+  0%,
+  100% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* decorative hero blob/ring intentionally bleed off-canvas */
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  p {
+    line-height: 1.65;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-saffron-deep);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* container: max 1220px, 44px gutters (20px on small screens) */
+  .wrap {
+    max-width: 1220px;
+    margin-inline: auto;
+    padding-inline: 44px;
+  }
+  @media (max-width: 40rem) {
+    .wrap {
+      padding-inline: 20px;
+    }
+  }
+
+  /* shared photo placeholder (until real photos are supplied) */
+  .ph {
+    position: relative;
+    background:
+      linear-gradient(135deg, rgba(21, 33, 73, 0.04), rgba(21, 33, 73, 0.1)),
+      repeating-linear-gradient(45deg, rgba(21, 33, 73, 0.03) 0 14px, transparent 14px 28px);
+    color: var(--color-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ph::after {
+    content: attr(data-label);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    padding: 0 16px;
+    text-align: center;
+  }
+}
+
+/* ---- hero "shine" highlight: animated gold bar behind the word ---- */
+.hl {
+  z-index: 0;
+}
+.hl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 11px;
+  background: linear-gradient(90deg, var(--color-gold), var(--color-saffron), var(--color-gold));
+  background-size: 200% 100%;
+  opacity: 0.4;
+  border-radius: 4px;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl::after {
+    animation: sweep 4.5s ease-in-out infinite;
+  }
+}
+
+/* ---- scroll reveal: only active once JS adds .js-anim; degrades fully visible ---- */
+.js-anim [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js-anim [data-reveal="scale"] {
+  transform: scale(0.96);
+}
+.js-anim [data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-anim [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
